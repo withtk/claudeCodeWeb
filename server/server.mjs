@@ -9,7 +9,18 @@ import crypto from 'node:crypto';
 import { APP_DIR, DATA_DIR, publicSettings, updateSettings, listHistory, clearHistory, readRunEvents, getSettings } from './store.mjs';
 import { listDocs, readDoc } from './docs.mjs';
 import { llmState, onLlmChange, recheckLlm, startLlmChecks } from './llm.mjs';
-import { inspect, lastInspect, status, startRun, stopRun, answerApproval, flushPendingIfAuto, subscribe } from './claude.mjs';
+// Agent SDK 는 이 폴더에서 npm install 로 설치한다
+try { await import('@anthropic-ai/claude-agent-sdk'); }
+catch (e) {
+  console.error(`\n[Claude Code Web] Claude Agent SDK 를 찾을 수 없습니다 (${e.code || e.message}).`);
+  console.error(`  claudeCodeWeb 폴더에서 설치하세요:\n`);
+  console.error(`    cd "${APP_DIR}"`);
+  console.error('    npm install');
+  console.error('    npm run build');
+  console.error('    npm start\n');
+  process.exit(1);
+}
+const { inspect, lastInspect, status, startRun, stopRun, answerApproval, flushPendingIfAuto, subscribe } = await import('./claude.mjs');
 
 const PORT = Number(process.env.PORT) || 4327;
 const HOST = '127.0.0.1';
